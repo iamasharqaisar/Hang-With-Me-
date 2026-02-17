@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Hang With Me | Premium AI</title>
+    
+    <link rel="manifest" href="manifest.json">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#6366f1">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+
+        :root {
+            --primary: #6366f1;
+            --primary-glow: rgba(99, 102, 241, 0.5);
+            --secondary: #ec4899;
+            --accent: #06b6d4;
+            --glass-bg: rgba(255, 255, 255, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.4);
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --sidebar-width: 300px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background: #0f172a;
+            color: var(--text-main);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        /* Animated Mesh Background */
+        .bg-gradient {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: radial-gradient(at 0% 0%, #4f46e5 0px, transparent 50%),
+                        radial-gradient(at 100% 0%, #ec4899 0px, transparent 50%),
+                        radial-gradient(at 100% 100%, #06b6d4 0px, transparent 50%),
+                        radial-gradient(at 0% 100%, #8b5cf6 0px, transparent 50%);
+            filter: blur(80px);
+            opacity: 0.4;
+            animation: bgShift 20s infinite alternate;
+        }
+
+        @keyframes bgShift {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.1) rotate(2deg); }
+        }
+
+        .app-shell {
+            width: 95vw;
+            height: 90vh;
+            max-width: 1400px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 32px;
+            display: flex;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Sidebar Styling */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: rgba(255, 255, 255, 0.3);
+            border-right: 1px solid var(--glass-border);
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .sidebar-brand {
+            padding: 32px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand-content {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-logo {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+            box-shadow: 0 8px 16px var(--primary-glow);
+        }
+
+        .brand-name {
+            font-weight: 800;
+            font-size: 18px;
+            letter-spacing: -0.5px;
+            background: linear-gradient(to right, #1e293b, #475569);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .close-sidebar-btn {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+
+        .new-chat-trigger {
+            margin: 0 20px 24px;
+            padding: 14px;
+            background: white;
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            color: var(--primary);
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .new-chat-trigger:hover {
+            transform: translateY(-2px);
+            background: var(--primary);
+            color: white;
+        }
+
+        .history-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0 12px 20px;
+        }
+
+        .history-label {
+            padding: 12px 16px;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 800;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .history-item {
+            padding: 12px 16px;
+            margin-bottom: 4px;
+            border-radius: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.2s;
+            color: var(--text-main);
+            font-size: 14px;
+            font-weight: 500;
+            position: relative;
+        }
+
+        .history-item:hover {
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        .history-item.active {
+            background: white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            color: var(--primary);
+        }
+
+        .history-item .delete-chat {
+            position: absolute;
+            right: 12px;
+            opacity: 0;
+            color: var(--text-muted);
+            transition: all 0.2s;
+            padding: 4px;
+        }
+
+        .history-item:hover .delete-chat {
+            opacity: 1;
+        }
+
+        /* Overlay for mobile sidebar */
+        .sidebar-overlay {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.4);
+            backdrop-filter: blur(4px);
+            z-index: 90;
+        }
+
+        /* Main Content Area */
+        .main-stage {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: rgba(255, 255, 255, 0.1);
+            position: relative;
+        }
+
+        .stage-header {
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .menu-toggle {
+            display: none;
+            background: white;
+            border: 1px solid var(--glass-border);
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--text-main);
+        }
+
+        .stage-header h2 {
+            font-size: 16px;
+            font-weight: 700;
+            flex: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Chat Display */
+        #chatContainer {
+            flex: 1;
+            overflow-y: auto;
+            padding: 32px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            scroll-behavior: smooth;
+        }
+
+        .message-bubble {
+            max-width: 80%;
+            padding: 16px 20px;
+            border-radius: 20px;
+            font-size: 14px;
+            line-height: 1.6;
+            animation: fadeInUp 0.4s ease-out forwards;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .user-bubble {
+            align-self: flex-end;
+            background: var(--primary);
+            color: white;
+            border-bottom-right-radius: 4px;
+            box-shadow: 0 8px 16px var(--primary-glow);
+        }
+
+        .ai-bubble {
+            align-self: flex-start;
+            background: white;
+            color: var(--text-main);
+            border-bottom-left-radius: 4px;
+            border: 1px solid var(--glass-border);
+        }
+
+        /* Welcome Screen */
+        .welcome-hero {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .welcome-hero h1 {
+            font-size: clamp(24px, 5vw, 36px);
+            font-weight: 800;
+            margin-bottom: 12px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .welcome-hero p {
+            color: var(--text-muted);
+            font-size: 15px;
+            max-width: 450px;
+            margin-bottom: 32px;
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            max-width: 550px;
+            width: 100%;
+        }
+
+        .action-card {
+            background: white;
+            padding: 16px;
+            border-radius: 16px;
+            border: 1px solid var(--glass-border);
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: left;
+        }
+
+        .action-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--primary);
+            box-shadow: 0 8px 12px rgba(0,0,0,0.05);
+        }
+
+        .action-card i {
+            font-size: 20px;
+            margin-bottom: 8px;
+            display: block;
+            color: var(--primary);
+        }
+
+        .action-card h4 {
+            font-weight: 700;
+            font-size: 13px;
+        }
+
+        /* Input Bar */
+        .composer {
+            padding: 20px 32px;
+        }
+
+        .input-bar {
+            background: white;
+            border-radius: 20px;
+            padding: 8px 8px 8px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--glass-border);
+        }
+
+        .input-bar textarea {
+            flex: 1;
+            border: none;
+            outline: none;
+            padding: 10px 0;
+            font-size: 15px;
+            resize: none;
+            max-height: 120px;
+            background: transparent;
+        }
+
+        .send-trigger {
+            width: 42px;
+            height: 42px;
+            background: var(--primary);
+            border: none;
+            border-radius: 14px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .send-trigger:hover {
+            background: #4f46e5;
+            transform: scale(1.05);
+        }
+
+        /* Responsive Logic (Portrait Mode Focus) */
+        @media (max-width: 900px) {
+            .sidebar {
+                position: absolute;
+                left: 0;
+                top: 0;
+                height: 100%;
+                transform: translateX(-100%);
+                box-shadow: 20px 0 50px rgba(0,0,0,0.1);
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .sidebar.open + .sidebar-overlay {
+                display: block;
+            }
+
+            .menu-toggle, .close-sidebar-btn {
+                display: flex;
+            }
+
+            .app-shell {
+                width: 100vw;
+                height: 100vh;
+                border-radius: 0;
+                border: none;
+            }
+
+            .composer {
+                padding: 16px;
+            }
+
+            #chatContainer {
+                padding: 20px;
+            }
+
+            .message-bubble {
+                max-width: 90%;
+            }
+
+            .quick-actions {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Typing Indicator */
+        .typing {
+            display: flex;
+            gap: 4px;
+            padding: 12px 20px;
+        }
+
+        .dot {
+            width: 6px;
+            height: 6px;
+            background: var(--primary);
+            border-radius: 50%;
+            animation: bounce 1.4s infinite ease-in-out;
+        }
+
+        .dot:nth-child(2) { animation-delay: 0.2s; }
+        .dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes bounce {
+            0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+            40% { transform: translateY(-4px); opacity: 1; }
+        }
+
+        code {
+            background: #f1f5f9;
+            padding: 2px 5px;
+            border-radius: 4px;
+            font-size: 0.9em;
+            color: var(--secondary);
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-gradient"></div>
+    
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-content">
+                    <div class="brand-logo"><i class="fas fa-bolt"></i></div>
+                    <div class="brand-name">Hang With Me</div>
+                </div>
+                <button class="close-sidebar-btn" onclick="toggleSidebar()"><i class="fas fa-times"></i></button>
+            </div>
+
+            <div class="new-chat-trigger" onclick="newChat(); if(window.innerWidth < 900) toggleSidebar();">
+                <i class="fas fa-plus"></i> New Chat
+            </div>
+
+            <div class="history-label">
+                Recent Hangouts
+                <i class="fas fa-history"></i>
+            </div>
+            <div class="history-container" id="historyList"></div>
+        </aside>
+
+        <div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+        <main class="main-stage">
+            <header class="stage-header">
+                <button class="menu-toggle" onclick="toggleSidebar()">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h2 id="currentChatTitle">Hang With Me</h2>
+                <button title="Clear Chat" style="background:none; border:none; cursor:pointer; color:var(--text-muted);" onclick="clearChat()">
+                    <i class="fas fa-trash-alt"></i>
+                </button>
+            </header>
+
+            <div id="chatContainer">
+                <div class="welcome-hero" id="welcomeScreen">
+                    <h1>Welcome, Ashar</h1>
+                    <p>Your premium companion powered by Groq. Blazing fast, intelligent, and ready to hang.</p>
+                    
+                    <div class="quick-actions">
+                        <div class="action-card" onclick="useExample('Why is Groq LPU faster than GPUs for LLMs? ⚡')">
+                            <i class="fas fa-bolt"></i>
+                            <h4>Tech Insights</h4>
+                        </div>
+                        <div class="action-card" onclick="useExample('Create a 15-minute home HIIT workout routine 🏃‍♂️')">
+                            <i class="fas fa-dumbbell"></i>
+                            <h4>Fitness Plan</h4>
+                        </div>
+                        <div class="action-card" onclick="useExample('Explain quantum entanglement in simple terms ⚛️')">
+                            <i class="fas fa-atom"></i>
+                            <h4>Learn Fast</h4>
+                        </div>
+                        <div class="action-card" onclick="useExample('Suggest 5 side-hustle ideas for a student 💰')">
+                            <i class="fas fa-lightbulb"></i>
+                            <h4>Ideas</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="composer">
+                <div class="input-bar">
+                    <textarea id="messageInput" placeholder="Send a message..." rows="1" onkeydown="handleKeyDown(event)"></textarea>
+                    <button id="sendButton" class="send-trigger" onclick="sendMessage()">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+                <div style="text-align:center; font-size:10px; color:var(--text-muted); margin-top:10px;">
+                    Connected to Groq Cloud.
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const API_KEY = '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';
+        const API_URL = 'https://api.groq.com/openai/v1/chat/completions';
+        const MODEL_NAME = 'llama-3.3-70b-versatile';
+        
+        const sidebar = document.getElementById('sidebar');
+        const chatContainer = document.getElementById('chatContainer');
+        const messageInput = document.getElementById('messageInput');
+        const sendButton = document.getElementById('sendButton');
+        const historyList = document.getElementById('historyList');
+        const welcomeScreen = document.getElementById('welcomeScreen');
+        const currentChatTitle = document.getElementById('currentChatTitle');
+
+        let messages = [];
+        let isGenerating = false;
+        let chatHistory = JSON.parse(localStorage.getItem('hangout_history') || '[]');
+        let currentChatId = null;
+
+        function toggleSidebar() {
+            sidebar.classList.toggle('open');
+        }
+
+        function handleKeyDown(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        }
+
+        messageInput.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+        });
+
+        function addMessage(content, isUser = false) {
+            if (welcomeScreen && welcomeScreen.style.display !== 'none') {
+                welcomeScreen.style.display = 'none';
+            }
+            
+            const bubble = document.createElement('div');
+            bubble.className = `message-bubble ${isUser ? 'user-bubble' : 'ai-bubble'}`;
+            
+            let formatted = content
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/`(.*?)`/g, '<code>$1</code>')
+                .replace(/\n/g, '<br>');
+
+            bubble.innerHTML = formatted;
+            chatContainer.appendChild(bubble);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        async function sendMessage() {
+            const text = messageInput.value.trim();
+            if (!text || isGenerating) return;
+
+            messageInput.value = '';
+            messageInput.style.height = 'auto';
+            
+            addMessage(text, true);
+            messages.push({ role: 'user', content: text });
+
+            isGenerating = true;
+            sendButton.disabled = true;
+
+            const loader = document.createElement('div');
+            loader.className = 'message-bubble ai-bubble typing';
+            loader.innerHTML = '<div class="dot"></div><div class="dot"></div><div class="dot"></div>';
+    
